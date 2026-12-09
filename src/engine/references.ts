@@ -1,0 +1,38 @@
+/** Reference registry. `check` says exactly what was verified on the content date and what was not. */
+export interface Ref { id: string; title: string; year: string; url: string; check: 'opened' | 'confirmed' | 'cited' | 'supplied'; note: string }
+export const REFS: Ref[] = [
+  { id: 'udmi5', title: 'Fifth Universal Definition of Myocardial Infarction (ESC/ACC/AHA/WHF)', year: '2026', url: 'https://doi.org/10.1093/eurheartj/ehag101', check: 'opened', note: 'Read in part: injury and MI criteria, classification, ECG criteria. A correction has been published; read it before approving MI rules.' },
+  { id: 'udhf2', title: 'Second Universal Definition of Heart Failure (AHA/ACC/ESC/WHF)', year: '2026', url: 'https://doi.org/10.1161/CIR.0000000000001455', check: 'opened', note: 'Read in part: definition, stages, phenotypes, trajectories. Gives no numeric EF cut-offs for the reduced and preserved groups.' },
+  { id: 'eschf26', title: '2026 ESC Guidelines for the management of heart failure', year: '2026', url: 'https://doi.org/10.1093/eurheartj/ehag100', check: 'opened', note: 'Read in part: LVEF classes (HFrEF <50%, HFpEF ≥50%; HFmrEF removed). Supersedes the 2021 guideline and 2023 update.' },
+  { id: 'hf22', title: '2022 AHA/ACC/HFSA heart failure guideline', year: '2022', url: 'https://doi.org/10.1161/CIR.0000000000001063', check: 'cited', note: 'Still the US guideline; keeps HFmrEF (41–49%). Not re-opened for this build.' },
+  { id: 'hfpef26', title: '2026 ACC Expert Consensus Decision Pathway: HFpEF', year: '2026', url: 'https://www.acc.org/latest-in-cardiology/journal-scans/2026/07/22/17/25/updated-acc-ecdp-addresses-management-of-hfpef', check: 'confirmed', note: 'Key-takeaways summary read: no single test is definitive; exclude mimics.' },
+  { id: 'scai26', title: '2026 SCAI SHOCK Classification Expert Consensus Update', year: '2026', url: 'https://www.jscai.org/article/S2772-9303(26)01483-3/fulltext', check: 'confirmed', note: 'Published 6 Nov 2026. Principles read. The stage criteria table could not be opened, so automatic staging is disabled.' },
+  { id: 'acs25', title: '2025 ACC/AHA/ACEP/NAEMSP/SCAI acute coronary syndromes guideline', year: '2025', url: 'https://doi.org/10.1161/CIR.0000000000001309', check: 'confirmed', note: 'Summary read (ECG ≤10 min; FMC-to-device ≤90 min, ≤120 min with transfer). Corrections have been published.' },
+  { id: 'cp21', title: '2021 AHA/ACC chest pain guideline', year: '2021', url: 'https://doi.org/10.1161/CIR.0000000000001029', check: 'cited', note: 'Not re-opened for this build.' },
+  { id: 'pe26', title: '2026 AHA/ACC multisociety acute pulmonary embolism guideline', year: '2026', url: 'https://doi.org/10.1161/CIR.0000000000001415', check: 'confirmed', note: 'Clinical Categories A–E confirmed. Categorisation rule is planned for Phase 3.' },
+  { id: 'hbp25', title: '2025 AHA/ACC high blood pressure guideline', year: '2025', url: 'https://doi.org/10.1161/HYP.0000000000000249', check: 'confirmed', note: 'Replaces the 2017 guideline. Acute-care BP statement read in summary: avoid "urgency"; emergency needs new or worsening organ damage.' },
+  { id: 'als25', title: '2025 AHA Guidelines for CPR and ECC, Part 9: Adult Advanced Life Support', year: '2025', url: 'https://cpr.heart.org/en/resuscitation-science/cpr-and-ecc-guidelines/adult-advanced-life-support', check: 'confirmed', note: 'Summary read: AF/flutter cardioversion ≥200 J initially; post-ROSC MAP ≥65; temperature control 32–37.5 °C for ≥36 h.' },
+  { id: 'pha21', title: 'PHA Council on CPR: Advanced Cardiac Life Support Manual, 3rd ed.', year: '2021', url: '', check: 'supplied', note: 'Supplied by the owner; read. Based on 2020 AHA. Doses are NOT used: see docs/PHA_ACLS_AUDIT.md.' },
+  { id: 'phahf', title: 'Philippine CPG: chronic HFrEF for primary care (PHA)', year: '2023', url: 'https://pjc.philheart.org/elib/journal/identifier/pjc.2025.0712.012034/full', check: 'confirmed', note: 'Outpatient scope. ECG alone is not enough to diagnose chronic HF.' },
+  { id: 'phaccs', title: 'PHA clinical practice guideline: chronic coronary syndrome', year: '2025', url: 'https://tribune.net.ph/2026/05/27/pha-sounds-alarm-as-heart-disease-remains-top-killer-in-philippines', check: 'confirmed', note: 'Launch confirmed from the news only; the guideline itself was not read.' },
+  { id: 'af23', title: '2023 ACC/AHA/ACCP/HRS atrial fibrillation guideline', year: '2023', url: 'https://doi.org/10.1161/CIR.0000000000001193', check: 'cited', note: 'Still current; 2026 AHA/ACC performance measures are based on it.' },
+  { id: 'af24', title: '2024 ESC atrial fibrillation guideline', year: '2024', url: 'https://doi.org/10.1093/eurheartj/ehae176', check: 'cited', note: 'CHA₂DS₂-VA ≥2 threshold confirmed through the 2026 ESC HF guideline.' },
+  { id: 'ao22', title: '2022 ACC/AHA aortic disease guideline', year: '2022', url: 'https://doi.org/10.1161/CIR.0000000000001106', check: 'cited', note: 'Not re-opened for this build.' },
+  { id: 'esc25v', title: '2025 ESC/EACTS valvular heart disease guideline', year: '2025', url: '', check: 'cited', note: 'Not opened. No Phase 1 rule depends on it.' },
+  { id: 'esc25m', title: '2025 ESC myocarditis and pericarditis guideline', year: '2025', url: '', check: 'cited', note: 'Not opened. Pericarditis appears as a differential only.' },
+  { id: 'heart', title: 'HEART score: Six 2008; Backus 2013 (Int J Cardiol 168:2153)', year: '2013', url: '', check: 'cited', note: 'Derivation/validation paper, not re-opened.' },
+  { id: 'timi', title: 'TIMI UA/NSTEMI: Antman 2000 (JAMA 284:835)', year: '2000', url: '', check: 'cited', note: 'Derivation paper, not re-opened.' },
+  { id: 'chads', title: 'CHA₂DS₂-VASc: Lip 2010 (Chest 137:263)', year: '2010', url: '', check: 'cited', note: 'Derivation paper, not re-opened.' },
+  { id: 'hasbled', title: 'HAS-BLED: Pisters 2010 (Chest 138:1093)', year: '2010', url: '', check: 'cited', note: 'Derivation paper, not re-opened.' },
+  { id: 'killip', title: 'Killip and Kimball 1967 (Am J Cardiol 20:457)', year: '1967', url: '', check: 'cited', note: '' },
+  { id: 'nohria', title: 'Nohria 2003 (J Am Coll Cardiol 41:1797): hemodynamic profiles', year: '2003', url: '', check: 'cited', note: '' },
+  { id: 'cg', title: 'Cockcroft and Gault 1976 (Nephron 16:31)', year: '1976', url: '', check: 'cited', note: '' },
+  { id: 'ckdepi', title: 'CKD-EPI 2021: Inker (N Engl J Med 385:1737)', year: '2021', url: 'https://doi.org/10.1056/NEJMoa2102953', check: 'cited', note: '' },
+  { id: 'most', title: 'Mosteller 1987 (N Engl J Med 317:1098)', year: '1987', url: '', check: 'cited', note: '' },
+  { id: 'qtc', title: 'QT correction: Bazett 1920; Fridericia 1920; Sagie (Framingham) 1992; Hodges 1983', year: '1920–1992', url: '', check: 'cited', note: '' },
+  { id: 'sgar', title: 'Sgarbossa 1996 (N Engl J Med 334:481); Smith 2012 (Ann Emerg Med 60:766)', year: '1996/2012', url: '', check: 'cited', note: 'Both listed in the 5th UDMI ECG section.' },
+  { id: 'hemo', title: 'Standard invasive hemodynamic formulas; CPO: Fincke 2004 (J Am Coll Cardiol 44:340)', year: '2004', url: '', check: 'cited', note: '' },
+  { id: 'lvhv', title: 'LVH voltage: Sokolow–Lyon 1949; Cornell (Casale) 1987', year: '1949/1987', url: '', check: 'cited', note: '' },
+];
+export const ref = (id: string): Ref => { const r = REFS.find((x) => x.id === id); if (!r) throw new Error('Unknown reference ' + id); return r; };
+export const CHECK_LABEL: Record<Ref['check'], string> = { opened: 'Source opened', confirmed: 'Confirmed from summary', cited: 'Cited, not re-opened', supplied: 'Supplied by owner' };

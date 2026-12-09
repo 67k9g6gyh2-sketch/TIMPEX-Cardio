@@ -1,0 +1,17 @@
+{
+  "name": "timpex-cardio",
+  "version": "1.0.0-phase1",
+  "private": true,
+  "license": "UNLICENSED",
+  "type": "module",
+  "description": "TIMPEX Cardio V1.0 (Phase 1 Cardio Core): physician-facing cardiovascular assessment, diagnosis and documentation. Not clinically validated.",
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "tsx --test tests/*.test.ts",
+    "build": "node tools/build.mjs",
+    "e2e": "node tools/e2e.mjs",
+    "verify": "npm run typecheck && npm test && npm run build && npm run e2e"
+  },
+  "dependencies": { "react": "19.2.8", "react-dom": "19.2.8" },
+  "devDependencies": { "typescript": "6.0.3", "tsx": "4.23.12", "esbuild": "0.28.2", "playwright": "1.63.0" }
+}
