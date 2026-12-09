@@ -7,7 +7,7 @@ export function newEncounter(alias = '', demo = false): Encounter {
     schema: SCHEMA_VERSION, id: uid('e'), alias, demo, createdAt: now, updatedAt: now, location: '',
     complaints: [], cc: '', hpi: '', opqrst: {}, allergies: '', meds: '', o2: '',
     findings: {}, otherFindings: '', measurements: [], ecgs: [], echos: [],
-    dx: { items: [], other: '' }, dismissed: [], calc: {}, scores: [], mgmt: '', pending: '', plan: '', events: [], overrides: {},
+    dx: { items: [], other: '' }, dismissed: [], calc: {}, scores: [], mgmt: '', pending: '', plan: '', events: [], overrides: {}, planSel: [], scoreOff: [],
   };
 }
 /** Choosing the state that is already selected clears it back to "not assessed". */
@@ -22,7 +22,7 @@ export const newEcho = (): Echo => ({ id: uid('h'), at: new Date().toISOString()
 export const is = (enc: Encounter, id: string): boolean => enc.findings[id]?.s === 'present';
 export const not = (enc: Encounter, id: string): boolean => enc.findings[id]?.s === 'absent';
 export const any = (enc: Encounter, ids: string[]): string[] => ids.filter((i) => is(enc, i));
-const byTime = <T extends { at: string }>(xs: T[]): T[] => [...xs].sort((a, b) => Date.parse(b.at) - Date.parse(a.at));
+const byTime = <T extends { at: string }>(xs: T[]): T[] => [...xs].reverse().sort((a, b) => Date.parse(b.at) - Date.parse(a.at));
 export const lastEcg = (enc: Encounter): Ecg | undefined => byTime(enc.ecgs)[0];
 export const lastEcho = (enc: Encounter): Echo | undefined => byTime(enc.echos)[0];
 export const echosByTime = (enc: Encounter): Echo[] => byTime(enc.echos);

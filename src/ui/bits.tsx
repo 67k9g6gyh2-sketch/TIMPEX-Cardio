@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { findingDef } from '../engine/findings.ts';
+import { findingDef, shortLabel } from '../engine/findings.ts';
 import { setFinding } from '../engine/encounter.ts';
 import type { Alert, Encounter, Tri } from '../engine/types.ts';
 import { confirmThen, draft, go, useStore, update } from './store.ts';
@@ -18,10 +18,16 @@ export function TriRow({ id, e, label }: { id: string; e: Encounter; label?: str
 export function TriGroup({ title, ids, e, open = false }: { title: string; ids: string[]; e: Encounter; open?: boolean }) {
   const list = [...new Set(ids)]; const yes = list.filter((i) => e.findings[i]?.s === 'present').length; const un = list.filter((i) => !e.findings[i]);
   return <details className="sec" open={open}><summary><b>{title}</b><span className="cnt">{yes > 0 && <em>{yes} yes</em>}{un.length === list.length ? 'not assessed' : un.length ? `${un.length} not assessed` : 'complete'}</span></summary>
-    <div className="body">{list.map((i) => <TriRow key={i} id={i} e={e} />)}
-      {un.length > 0 && <button type="button" className="lnk" onClick={() => confirmThen(`Mark ${un.length} as "No"?`, `Only if you actually checked them: ${un.map((i) => findingDef(i).label).join(', ')}.`, 'I checked these', () => update((x) => un.reduce((a, i) => setFinding(a, i, 'absent'), x)))}>Mark the remaining {un.length} as No</button>}
-    </div></details>;
+    <div className="body"><FindChips ids={list} e={e} /></div></details>;
 }
+const CYCLE: (Tri | null)[] = ['present', 'absent', 'unknown', null]; const SAY = { present: 'yes', absent: 'no', unknown: 'unknown' };
+/** One-tap findings: tap = yes, tap again = no, then unknown, then cleared. The state is shown by a symbol and a word as well as colour. */
+export function FindChips({ ids, e }: { ids: string[]; e: Encounter }) {
+  const list = [...new Set(ids)]; const un = list.filter((i) => !e.findings[i]);
+  return <div className="fc"><div className="chips">{list.map((i) => { const s = e.findings[i]?.s; const nx = CYCLE[(s ? CYCLE.indexOf(s) : -1) + 1] ?? null; return <button key={i} type="button" className={'fchip ' + (s ?? '')} aria-label={`${findingDef(i).label}: ${s ? SAY[s] : 'not assessed'}`} onClick={() => update((x) => { const f = { ...x.findings }; if (nx === null) delete f[i]; else f[i] = { s: nx, at: new Date().toISOString() }; return { ...x, findings: f }; })}>{s && <i aria-hidden="true">{s === 'present' ? '✓' : s === 'absent' ? '✕' : '?'}</i>}{shortLabel(i)}</button>; })}</div>
+    {un.length > 0 && un.length < list.length + 1 && <button type="button" className="rest" onClick={() => confirmThen(`Mark ${un.length} as "No"?`, `Only if you actually checked them: ${un.map((i) => findingDef(i).label).join(', ')}.`, 'I checked these', () => update((x) => un.reduce((a, i) => setFinding(a, i, 'absent'), x)))}>The other {un.length}: No</button>}</div>;
+}
+export const Legend = () => <p className="legend"><span className="fchip present"><i>✓</i>Yes: 1 tap</span><span className="fchip absent"><i>✕</i>No: 2 taps</span><span className="fchip unknown"><i>?</i>Unsure: 3 taps</span></p>;
 export const Sec = ({ title, sub, open, children }: { title: string; sub?: string; open?: boolean; children?: unknown }) => <details className="sec" open={open}><summary><b>{title}</b>{sub && <span className="cnt">{sub}</span>}</summary><div className="body">{children}</div></details>;
 export const Card = ({ title, children, cls = '' }: { title?: string; children?: unknown; cls?: string }) => <section className={'card ' + cls}>{title && <h2>{title}</h2>}{children}</section>;
 

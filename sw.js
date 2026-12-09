@@ -1,6 +1,6 @@
 /* TIMPEX Cardio service worker: application files only. Patient data never passes through here.
    A new version waits until the user taps Update, so the app never changes mid-assessment. */
-const BUILD = {"id":"bf1ef71094aa","assets":["./","./index.html","./app.js","./app.css","./manifest.webmanifest","./icons/icon-192.png","./icons/icon-512.png","./icons/apple-touch-icon.png"]};
+const BUILD = {"id":"1653305c8cba","assets":["./","./index.html","./app.js","./app.css","./manifest.webmanifest","./icons/icon-192.png","./icons/icon-512.png","./icons/apple-touch-icon.png"]};
 const PREFIX = 'timpex-cardio-';
 const CACHE = PREFIX + BUILD.id;
 self.addEventListener('install', (e) => e.waitUntil(caches.open(CACHE).then((c) => c.addAll(BUILD.assets.map((u) => new Request(u, { cache: 'reload' }))))));

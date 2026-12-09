@@ -7,6 +7,8 @@ import { buildDiagnosis, dxDef } from './diagnosis.ts';
 import { ecgQtc, lvhVoltage, stAnalysis } from './ecg.ts';
 import { criticalFlags } from './safety.ts';
 import { missingFor, suggest } from './reasoning.ts';
+import { planLines } from './plan.ts';
+import { reportScores } from './scores.ts';
 
 export type ReportType = 'er' | 'full' | 'dx' | 'admit' | 'cardio' | 'icu' | 'progress' | 'ecg';
 export const REPORTS: { id: ReportType; label: string }[] = [
@@ -85,7 +87,7 @@ export function report(type: ReportType, enc: Encounter, set: Settings, opts: { 
     if (l.length && dx.unconfirmed) l.push('(Working impression; not all items are confirmed.)');
     return l;
   };
-  const risk = enc.scores.map((s) => s.text);
+  const risk = reportScores(enc, set).map((x) => x.text); const plan = planLines(enc, set);
   const ageSex = [enc.age !== undefined ? `${enc.age}` : '', enc.sex ? (enc.sex === 'male' ? 'M' : 'F') : ''].filter(Boolean).join('/');
   const head = (lead: string) => { out.push(greeting(set, now), '', lead, '', `Patient: ${enc.alias || '(not stated)'}`); if (ageSex) out.push(`Age/Sex: ${ageSex}`); if (enc.location.trim()) out.push(`Location: ${enc.location.trim()}`); };
   const foot = () => { out.push('', set.closing || 'Thank you, Doctors.'); if (set.signature.trim()) out.push('', set.signature.trim()); if (set.institution.trim()) out.push(set.institution.trim()); };
@@ -95,14 +97,14 @@ export function report(type: ReportType, enc: Encounter, set: Settings, opts: { 
   if (type === 'dx') { out.push(B('COMPLETE CARDIAC DIAGNOSIS'), ...(imp().length ? imp() : ['No diagnosis entered'])); if (enc.demo) out.push('', demoTag); return out.join('\n'); }
   if (type === 'ecg') { out.push(B('ECG INTERPRETATION (physician-read)')); const gs = ecgsByTime(enc); if (!gs.length) out.push('No ECG documented'); gs.forEach((g) => { const t = ecgText(enc, g); if (t) out.push(t); }); return out.join('\n'); }
   if (type === 'progress') {
-    head('Respectfully updating on the following patient:'); sec('LATEST VITAL SIGNS', [vitalsText(enc)]); sec('SERIAL CHANGES', ser); sec('LATEST ECG', [ecgText(enc)]); sec('IMPRESSION', imp()); sec('CURRENT MANAGEMENT', [enc.mgmt]); sec('PENDING', pend); sec('PLAN', [enc.plan]);
+    head('Respectfully updating on the following patient:'); sec('LATEST VITAL SIGNS', [vitalsText(enc)]); sec('SERIAL CHANGES', ser); sec('LATEST ECG', [ecgText(enc)]); sec('IMPRESSION', imp()); sec('CURRENT MANAGEMENT', [enc.mgmt]); sec('PENDING', pend); sec('PLAN', plan);
   } else if (type === 'admit') {
-    out.push(B('ADMISSION IMPRESSION'), ...(imp().length ? imp() : ['No diagnosis entered'])); sec('RISK STRATIFICATION', risk); sec('PLAN', [enc.plan]); if (enc.demo) out.push('', demoTag); return out.join('\n');
+    out.push(B('ADMISSION IMPRESSION'), ...(imp().length ? imp() : ['No diagnosis entered'])); sec('RISK STRATIFICATION', risk); sec('PLAN', plan); if (enc.demo) out.push('', demoTag); return out.join('\n');
   } else {
     head(type === 'cardio' ? 'Respectfully referring the following patient for cardiology evaluation:' : type === 'icu' ? 'Respectfully endorsing the following patient for ICU care:' : 'Respectfully endorsing the following patient:');
     sec('CHIEF COMPLAINT', [cc]); sec('PERTINENT HISTORY', historyText(enc)); sec('LATEST VITAL SIGNS', [vitalsText(enc)]); sec('PERTINENT PHYSICAL EXAMINATION', peText(enc)); sec('ECG FINDINGS', [ecgText(enc)]); sec('PERTINENT LABORATORY RESULTS', labsText(enc).length ? [labsText(enc).join('; ')] : []); sec('ECHOCARDIOGRAPHIC FINDINGS', echoText(enc));
     if (type === 'icu' || type === 'full') { sec('SERIAL CHANGES', ser); const ev = enc.events.map((e) => `${tm(e.at)} ${e.label}`); if (ev.length) sec('TIMELINE', ev); }
-    sec('COMPLETE CARDIAC IMPRESSION', imp()); sec('RISK STRATIFICATION', risk); sec('CURRENT MANAGEMENT', [enc.mgmt]); sec('PENDING DIAGNOSTICS', pend); sec('PLAN AND RECOMMENDATIONS', [enc.plan]);
+    sec('COMPLETE CARDIAC IMPRESSION', imp()); sec('RISK STRATIFICATION', risk); sec('CURRENT MANAGEMENT', [enc.mgmt]); sec('PENDING DIAGNOSTICS', pend); sec('PLAN AND RECOMMENDATIONS', plan);
   }
   foot(); if (enc.demo) out.push('', demoTag);
   return out.join('\n').replace(/\n{3,}/g, '\n\n');

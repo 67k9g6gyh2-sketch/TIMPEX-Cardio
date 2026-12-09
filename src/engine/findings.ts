@@ -17,7 +17,7 @@ const history = add('hx', [
   ['hxHTN', 'Hypertension'], ['hxDM', 'Diabetes mellitus'], ['hxDyslip', 'Dyslipidemia'], ['hxSmoke', 'Smoking, current', 'current smoker', 'non-smoker'], ['hxVape', 'Vaping'], ['hxObesity', 'Obesity'],
   ['hxCKD', 'Chronic kidney disease', 'CKD'], ['hxCAD', 'Coronary artery disease', 'CAD'], ['hxMI', 'Previous MI'], ['hxPCI', 'Previous PCI'], ['hxCABG', 'Previous CABG'],
   ['hxHF', 'Previous heart failure'], ['hxRHD', 'Rheumatic heart disease', 'RHD'], ['hxValve', 'Known valvular disease'], ['hxMechValve', 'Mechanical prosthetic valve'], ['hxMS', 'Moderate–severe mitral stenosis', 'moderate–severe mitral stenosis'],
-  ['hxArr', 'Previous arrhythmia'], ['hxCMP', 'Cardiomyopathy'], ['hxPPM', 'Pacemaker'], ['hxICD', 'ICD', 'ICD in place', 'no ICD'], ['hxVTE', 'Previous venous thromboembolism', 'previous VTE'],
+  ['hxArr', 'Previous arrhythmia'], ['hxCMP', 'Cardiomyopathy'], ['hxPPM', 'Pacemaker'], ['hxICD', 'ICD', 'ICD in place', 'no ICD'], ['hxVTE', 'Previous venous thromboembolism', 'previous VTE'], ['chronicLung', 'Chronic lung disease (COPD, asthma)', 'chronic lung disease'],
   ['hxStroke', 'Previous stroke or TIA', 'previous stroke/TIA'], ['hxPAD', 'Peripheral arterial disease', 'PAD'], ['fhCVD', 'Family history, premature CVD', 'family history of premature CVD'], ['fhSCD', 'Family history, sudden cardiac death', 'family history of sudden cardiac death'],
 ]);
 const redflags = add('rf', [
@@ -72,3 +72,13 @@ export const PATHWAYS: Pathway[] = [
     critical: ['Deep vein thrombosis (unilateral)', 'Decompensated heart failure', 'Constrictive pericarditis or tamponade'], other: ['Nephrotic syndrome or CKD', 'Liver cirrhosis', 'Venous insufficiency', 'Drug-related edema', 'Hypoalbuminemia', 'Lymphedema'] },
 ];
 export const pathwayDef = (id: string): Pathway => { const p = PATHWAYS.find((x) => x.id === id); if (!p) throw new Error('Unknown pathway ' + id); return p; };
+
+/** Short chip labels. Reports always use the full wording. */
+const SHORT: Record<string, string> = {
+  pulseless: 'Pulseless', arrest: 'Cardiac arrest', hypoperfusion: 'Hypoperfusion', ongoingPain: 'Ongoing ischemic pain', severeRD: 'Severe distress', apeNow: 'Pulmonary edema', hypoxemia: 'Hypoxemia', unstableTachy: 'Unstable tachy', unstableBrady: 'Unstable brady', susAAS: 'Suspect dissection', susPE: 'Suspect big PE', susTamponade: 'Suspect tamponade', susMech: 'Suspect MI rupture/VSD/MR',
+  exertionalChest: 'Exertional discomfort', doe: 'Exertional dyspnea', dyspneaRest: 'Rest dyspnea', pnd: 'PND', exerciseIntol: 'Exercise intolerance', backPain: 'Sudden severe back pain', hxSmoke: 'Current smoker', hxDM: 'Diabetes', hxCKD: 'CKD', hxCAD: 'CAD', hxHF: 'Heart failure', hxRHD: 'RHD', hxValve: 'Valve disease', hxMechValve: 'Mechanical valve', hxMS: 'Mod–severe MS', hxArr: 'Arrhythmia', hxVTE: 'Previous VTE', chronicLung: 'COPD/asthma', hxStroke: 'Stroke/TIA', hxPAD: 'PAD', fhCVD: 'FHx early CVD', fhSCD: 'FHx sudden death',
+  crt: 'Slow cap refill', warmExt: 'Warm extremities', hjr: 'HJR', bLines: 'B-lines', cxrCong: 'CXR congestion', regRhythm: 'Regular', irregRhythm: 'Irregular', rub: 'Friction rub', bpAsym: 'Arm BP difference', padSigns: 'Limb ischemia', cpRest: 'At rest >20 min', cpArm: 'To arm/jaw/neck', cpBack: 'To back', cpTearing: 'Abrupt, tearing', cpPositional: 'Positional', cpRepro: 'Reproducible', cpVomit: 'After vomiting', dysAcute: 'Acute onset', fever: 'Fever/sputum', wheeze: 'Wheeze', palpSudden: 'Sudden on/off', palpIrreg: 'Irregular', palpStim: 'Stimulant/drug', synNoPro: 'No prodrome', synPalp: 'Palpitations first', synOrtho: 'Orthostatic drop', synInjury: 'Injured',
+  shkInfect: 'Infection/sepsis', shkBleed: 'Bleeding/volume loss', shkLV: 'Poor LV on echo', shkRV: 'Big/poor RV on echo', shkVaso: 'On pressor/inotrope', todNeuro: 'Encephalopathy/new deficit', todACS: 'Coronary ischemia', todAPE: 'Pulmonary edema', todRet: 'Papilledema/hemorrhage', todAKI: 'AKI/microangiopathy', todEcl: 'Pre-eclampsia', edNeph: 'Proteinuria/low albumin', edVen: 'Venous disease', edDrug: 'Edema-causing drug', immob: 'Immobile/surgery/trauma 4 wk', estrogen: 'Estrogen/pregnant', aoCTD: 'Marfan/family aortic', aoKnown: 'Known aortic/valve disease',
+};
+export const shortLabel = (id: string): string => SHORT[id] ?? findingDef(id).label;
+for (const id of Object.keys(SHORT)) findingDef(id);

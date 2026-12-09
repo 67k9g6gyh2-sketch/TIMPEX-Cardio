@@ -1,6 +1,6 @@
-# TIMPEX Cardio V1.0 (Phase 1, Cardio Core)
+# TIMPEX Cardio V1.1
 
-Cardiovascular assessment, diagnosis and documentation for physicians. Adults only. Works offline.
+Cardiovascular assessment, diagnosis, proposed management and documentation for physicians. Adults only. Works offline.
 
 **Not clinically validated. Not approved by any hospital or regulator. Every clinical rule is awaiting physician review.**
 

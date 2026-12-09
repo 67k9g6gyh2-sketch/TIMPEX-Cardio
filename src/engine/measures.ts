@@ -91,9 +91,9 @@ export function makeMeasurement(code: string, raw: string, unit: string, at: str
   return { m: { id: uid('m'), code, value: p.value, unit, at, source, validity: p.level, ...extra }, note: p.msg };
 }
 
-/** Newest first by clinical time. */
+/** Newest first by clinical time. When two carry the same time, the one entered last wins, so a corrected value replaces the typo. */
 export function series(enc: Encounter, code: string): Measurement[] {
-  return enc.measurements.filter((m) => m.code === code).sort((a, b) => Date.parse(b.at) - Date.parse(a.at));
+  return enc.measurements.filter((m) => m.code === code).reverse().sort((a, b) => Date.parse(b.at) - Date.parse(a.at));
 }
 export const latest = (enc: Encounter, code: string): Measurement | undefined => series(enc, code)[0];
 export const val = (enc: Encounter, code: string): number | undefined => latest(enc, code)?.value;

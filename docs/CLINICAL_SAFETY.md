@@ -14,6 +14,10 @@
 | False reassurance from "no critical finding" | Wording says it does not mean stable | Medium |
 | Alert thresholds not local | Listed in SAFE-002 | **Needs review** |
 | Wrong ECG reading typed in | App never reads images; shows what was entered | High, inherent |
+| Proposed plan followed without thought | Nothing pre-ticked; warnings per item; contraindicated items ask first and say so in the report | **High until reviewed** |
+| Missing warning read as clearance | Screen says an item without a warning is not cleared; missing data shown as "Check first" | Medium |
+| Drug or allergy missed in free text | Stated as a limitation | Medium |
+| Wrong dose used | Doses off by default; from named guidelines; notice before showing | Medium |
 | Outdated guideline | Content date shown; registry lists every check | Medium |
 
 ## Release status

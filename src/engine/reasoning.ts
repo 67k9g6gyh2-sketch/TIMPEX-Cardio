@@ -18,6 +18,8 @@ export function ecgIschemia(enc: Encounter): string[] {
   const a = stAnalysis(g, enc.sex, enc.age); if (a.caveat) return [];
   return up([a.steMet && `ST elevation in ${a.steLeads.join(', ')}`, a.stdLeads.length > 0 && `ST depression in ${a.stdLeads.join(', ')}`, a.twiLeads.length >= 2 && `T-wave inversion in ${a.twiLeads.join(', ')}`]);
 }
+/** A dismissal covers only this title at this urgency: if the patient changes, the suggestion returns. */
+export const dismissKey = (s: Pick<Suggestion, 'id' | 'urgency' | 'title'>): string => `${s.id}|${s.urgency}|${s.title}`;
 export const injuryOf = (enc: Encounter) => injury(enc, ecgIschemia(enc));
 
 export function suggest(enc: Encounter, set: Settings): Suggestion[] {
@@ -76,12 +78,12 @@ export function suggest(enc: Encounter, set: Settings): Suggestion[] {
   if (g?.rhythm === 'af' || g?.rhythm === 'afl') out.push({ id: 'af', title: g.rhythm === 'af' ? 'Atrial fibrillation on ECG' : 'Atrial flutter on ECG', dx: g.rhythm, urgency: is(enc, 'unstableTachy') ? 'emergency' : 'urgent', path: is(enc, 'unstableTachy') ? 'tachy' : undefined, canAdd: true, support: [`Physician-read rhythm${g.rate ? `, ${g.rate}/min` : ''}`], conflict: [], missing: up([!enc.onsetAt && 'Onset/duration (unknown duration is not recent onset)', !enc.findings['hxMechValve'] && 'Mechanical valve?', !enc.findings['hxMS'] && 'Moderate–severe mitral stenosis?', 'Anticoagulant and last dose']), criteria: is(enc, 'hxMechValve') || is(enc, 'hxMS') ? 'Mechanical valve or significant MS: stroke scores do not apply.' : 'Do not plan cardioversion without duration, anticoagulation and stability.', tests: ['Stroke risk score', 'TSH, K, Mg', 'Echo'], refs: [set.af === 'acc2023' ? 'af23' : 'af24'] });
   if (g && ['chb', 'avb2b'].includes(g.rhythm ?? '')) out.push({ id: 'avb', title: g.rhythm === 'chb' ? 'Complete heart block on ECG' : 'Mobitz II AV block on ECG', dx: g.rhythm, urgency: 'emergency', path: 'brady', canAdd: true, support: [`Physician-read rhythm${g.rate ? `, ${g.rate}/min` : ''}`, ...nm(any(enc, ['syncope', 'hypotension', 'alteredSensorium']))], conflict: [], missing: up([!latest(enc, 'k') && 'Potassium', 'AV-nodal drugs (beta-blocker, CCB, digoxin)']), criteria: 'High-grade AV block can progress without warning.', tests: ['K', 'Troponin', 'Pacing readiness'], refs: ['als25'] });
 
-  if ((sbp !== undefined && sbp >= 180) || (dbp !== undefined && dbp >= 120)) {
+  if ((sbp !== undefined && sbp >= 180) || (dbp !== undefined && dbp >= 110)) {
     const T = ['todNeuro', 'todACS', 'todAPE', 'todAo', 'todRet', 'todAKI', 'todEcl']; const dmg = any(enc, [...T, 'apeNow', 'susAAS']); const bp = `BP ${sbp ?? '?'}/${dbp ?? '?'} mmHg`; const clear = T.slice(0, 6).every((x) => not(enc, x));
     out.push({ id: 'htn', title: dmg.length ? 'Possible hypertensive emergency' : clear ? 'Severe hypertension without acute organ damage' : 'Severe hypertension, organ damage not fully assessed', dx: dmg.length ? 'htnE' : clear ? 'htnS' : undefined, urgency: dmg.length ? 'emergency' : 'urgent', path: dmg.length ? 'htn' : undefined, canAdd: dmg.length > 0 || clear, support: [bp, ...nm(dmg)], conflict: up([dmg.length === 0 && 'No acute organ damage documented']), missing: T.slice(0, 6).filter((x) => !enc.findings[x]).map((x) => findingDef(x).label), criteria: 'A hypertensive emergency needs new or worsening organ damage, not a number alone. Current AHA wording avoids "urgency".', tests: ['Repeat BP', 'Creatinine, urinalysis', 'ECG, troponin if symptoms', 'Fundoscopy'], refs: ['hbp25'] });
   }
   const rank = { emergency: 0, urgent: 1, routine: 2 };
-  return out.filter((x) => !enc.dismissed.includes(x.id)).sort((x, y) => rank[x.urgency] - rank[y.urgency]);
+  return out.filter((x) => !enc.dismissed.includes(dismissKey(x))).sort((x, y) => rank[x.urgency] - rank[y.urgency]);
 }
 
 /** Essential data still missing for the selected presentations. */

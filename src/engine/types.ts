@@ -1,6 +1,6 @@
 /** TIMPEX Cardio shared data model. No UI, storage or network imports are allowed in src/engine. */
 export const SCHEMA_VERSION = 1;
-export const APP_VERSION = '1.0.0-phase1';
+export const APP_VERSION = '1.1.0';
 export const CONTENT_VERSION = '2026-12-09';
 
 /** A finding that has no entry in `Encounter.findings` is NOT ASSESSED. It is never treated as absent. */
@@ -79,6 +79,8 @@ export interface Encounter {
   mgmt: string; pending: string; plan: string;
   events: PathEvent[];
   overrides: Record<string, string>;
+  /** Ticked plan items, scores left out of reports, and whether PCI can be reached within 120 minutes. */
+  planSel: string[]; scoreOff: string[]; pci?: 'yes' | 'no';
 }
 
 export type HfFramework = 'aha2022' | 'esc2026';
@@ -86,11 +88,11 @@ export type AfFramework = 'acc2023' | 'esc2024';
 export interface Settings {
   theme: 'auto' | 'light' | 'dark'; hf: HfFramework; af: AfFramework;
   greeting: string; closing: string; signature: string; institution: string; viberBold: boolean;
-  persist: boolean; retentionH: number; acknowledged: boolean;
+  persist: boolean; retentionH: number; acknowledged: boolean; doses: boolean; units: Record<string, string>; hintOff: boolean;
 }
 export const DEFAULT_SETTINGS: Settings = {
   theme: 'auto', hf: 'aha2022', af: 'acc2023', greeting: '', closing: 'Thank you, Doctors.', signature: '', institution: '',
-  viberBold: true, persist: true, retentionH: 72, acknowledged: false,
+  viberBold: true, persist: true, retentionH: 72, acknowledged: false, doses: false, units: {}, hintOff: false,
 };
 
 export type Severity = 'critical' | 'warning' | 'advisory';

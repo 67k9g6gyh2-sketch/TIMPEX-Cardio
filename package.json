@@ -1,10 +1,10 @@
 {
   "name": "timpex-cardio",
-  "version": "1.0.0-phase1",
+  "version": "1.1.0",
   "private": true,
   "license": "UNLICENSED",
   "type": "module",
-  "description": "TIMPEX Cardio V1.0 (Phase 1 Cardio Core): physician-facing cardiovascular assessment, diagnosis and documentation. Not clinically validated.",
+  "description": "TIMPEX Cardio V1.1: physician-facing cardiovascular assessment, diagnosis and documentation. Not clinically validated.",
   "scripts": {
     "typecheck": "tsc -p tsconfig.json",
     "test": "tsx --test tests/*.test.ts",

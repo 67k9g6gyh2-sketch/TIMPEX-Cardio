@@ -127,3 +127,23 @@ export function shock(enc: Encounter): Shock {
   if (obstr.length) return { ...base, state: 'obstructive suspected' };
   return { ...base, state: 'undifferentiated' };
 }
+
+/* ---------- SCAI stage aid (2026 bedside checklist). Suggestion only. ---------- */
+export interface ScaiAid { stage: 'A' | 'B' | 'C' | 'D' | 'E' | null; why: string }
+export function scaiAid(enc: Encounter): ScaiAid {
+  const sh = shock(enc); const lac = series(enc, 'lactate'); const ef = lvefNow(enc)?.value;
+  const cardiacCtx = sh.cardiac.length > 0 || (ef !== undefined && ef <= 40) || is(enc, 'hxHF') || enc.dx.items.some((x) => ['stemi', 'nstemi', 'acs', 'ahf', 'adchf', 'ape', 'cs'].includes(x.code) && !['excluded', 'differential'].includes(x.certainty));
+  if (!cardiacCtx) return { stage: null, why: 'No cardiac cause documented: SCAI staging applies to cardiogenic shock.' };
+  if (is(enc, 'arrest') || is(enc, 'pulseless')) return { stage: 'E', why: 'Cardiac arrest or pulselessness documented.' };
+  if (lac[0] && lac[0].value > 8) return { stage: 'E', why: `Lactate ${fmt(lac[0].value)} mmol/L (above 8).` };
+  const hypo = ['cardiogenic suspected', 'mixed suspected', 'undifferentiated', 'obstructive suspected'].includes(sh.state);
+  if (hypo) {
+    if (is(enc, 'shkVaso') && lac.length > 1 && lac[0]!.value > 2 && lac[0]!.value >= lac[1]!.value) return { stage: 'D', why: `Hypoperfusion on support, lactate not falling (${fmt(lac[1]!.value)} to ${fmt(lac[0]!.value)}).` };
+    return { stage: 'C', why: 'Hypoperfusion documented' + (sh.support.length ? `: ${sh.support.join(', ')}.` : '.') };
+  }
+  const assessed = is(enc, 'warmExt') || not(enc, 'hypoperfusion') || (not(enc, 'coldExt') && not(enc, 'mottling')) || (lac[0] !== undefined && lac[0].value <= 2);
+  if (!assessed) return { stage: null, why: 'Perfusion has not been assessed.' };
+  const hr = val(enc, 'hr'), s = val(enc, 'sbp'); if (sh.state === 'low BP only') return { stage: 'B', why: 'Low blood pressure without documented hypoperfusion.' };
+  if (hr !== undefined && hr > 100 && s !== undefined) return { stage: 'B', why: `Heart rate ${hr}/min without documented hypoperfusion (not counted if it is a primary arrhythmia).` };
+  return { stage: 'A', why: 'At risk; no instability or hypoperfusion documented.' };
+}
