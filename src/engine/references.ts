@@ -37,6 +37,8 @@ export const REFS: Ref[] = [
   { id: 'sgar', title: 'Sgarbossa 1996 (N Engl J Med 334:481); Smith 2012 (Ann Emerg Med 60:766)', year: '1996/2012', url: '', check: 'cited', note: 'Both listed in the 5th UDMI ECG section.' },
   { id: 'hemo', title: 'Standard invasive hemodynamic formulas; CPO: Fincke 2004 (J Am Coll Cardiol 44:340)', year: '2004', url: '', check: 'cited', note: '' },
   { id: 'lvhv', title: 'LVH voltage: Sokolow–Lyon 1949; Cornell (Casale) 1987', year: '1949/1987', url: '', check: 'cited', note: '' },
+  { id: 'ecg09', title: 'AHA/ACCF/HRS recommendations for ECG interpretation, parts III–V', year: '2009', url: 'https://hrsonline.org/documents/interpretation-electrocardiogram-part-iii-intraventricular-conduction-disturbancespdf/download', check: 'confirmed', note: 'Axis ranges and bundle branch block criteria confirmed from excerpts and secondary summaries.' },
+  { id: 'cp22', title: '2022 ACC Expert Consensus Decision Pathway: acute chest pain in the ED', year: '2022', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC10691881', check: 'confirmed', note: 'STEMI equivalents table read: posterior, LBBB/paced with Sgarbossa or modified criteria, de Winter, hyperacute T.' },
 ];
 export const ref = (id: string): Ref => { const r = REFS.find((x) => x.id === id); if (!r) throw new Error('Unknown reference ' + id); return r; };
 export const CHECK_LABEL: Record<Ref['check'], string> = { opened: 'Source opened', confirmed: 'Confirmed from summary', cited: 'Cited, not re-opened', supplied: 'Supplied by owner' };

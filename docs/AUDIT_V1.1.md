@@ -23,7 +23,7 @@
 Also new: step bar (Assess to Endorse), "Next" on Home, one-tap findings, find-a-diagnosis box, edits to a report kept while moving around.
 
 ## Clinical changes to review
-- **Proposed management** (PLAN-001): 18 problem plans. Nothing pre-ticked. Treatment shown only for a working diagnosis (or recorded hypoperfusion). Doses off until you turn them on.
+- **Proposed management** (PLAN-001): 19 plans (18 diagnoses and syncope). Nothing pre-ticked. Treatment shown only for a working diagnosis (or recorded hypoperfusion). Doses off until you turn them on.
 - **Automatic scores** (SCORE-001). New: Wells, PERC, sPESI, AHA/ACC 2026 PE category, ADD-RS, H₂FPEF, Canadian Syncope.
 - **SCAI stage aid** now on, from the 2026 bedside checklist. You still choose the stage.
 - **Hypertension prompt** now at diastolic 110 (was 120), following the AHA acute-care statement.

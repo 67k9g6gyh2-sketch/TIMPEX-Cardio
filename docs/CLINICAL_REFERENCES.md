@@ -40,3 +40,5 @@ Checked 9 December 2026. "Source opened" means part of the document itself was r
 | sgar | Sgarbossa 1996 (N Engl J Med 334:481); Smith 2012 (Ann Emerg Med 60:766) | 1996/2012 | Cited, not re-opened | Both listed in the 5th UDMI ECG section. |
 | hemo | Standard invasive hemodynamic formulas; CPO: Fincke 2004 (J Am Coll Cardiol 44:340) | 2004 | Cited, not re-opened | – |
 | lvhv | LVH voltage: Sokolow–Lyon 1949; Cornell (Casale) 1987 | 1949/1987 | Cited, not re-opened | – |
+| ecg09 | [AHA/ACCF/HRS recommendations for ECG interpretation, parts III–V](https://hrsonline.org/documents/interpretation-electrocardiogram-part-iii-intraventricular-conduction-disturbancespdf/download) | 2009 | Confirmed from summary | Axis ranges and bundle branch block criteria confirmed from excerpts and secondary summaries. |
+| cp22 | [2022 ACC Expert Consensus Decision Pathway: acute chest pain in the ED](https://pmc.ncbi.nlm.nih.gov/articles/PMC10691881) | 2022 | Confirmed from summary | STEMI equivalents table read: posterior, LBBB/paced with Sgarbossa or modified criteria, de Winter, hyperacute T. |

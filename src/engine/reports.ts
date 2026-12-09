@@ -5,6 +5,7 @@ import { GROUPS, findingDef, pathwayDef } from './findings.ts';
 import { MEASURES, bestMap, comparable, fmt, latest, measDef, series, trend } from './measures.ts';
 import { buildDiagnosis, dxDef } from './diagnosis.ts';
 import { ecgQtc, lvhVoltage, stAnalysis } from './ecg.ts';
+import { interpText } from './ecginterp.ts';
 import { criticalFlags } from './safety.ts';
 import { missingFor, suggest } from './reasoning.ts';
 import { planLines } from './plan.ts';
@@ -95,7 +96,7 @@ export function report(type: ReportType, enc: Encounter, set: Settings, opts: { 
   const cc = enc.cc.trim() || enc.complaints.map((c) => pathwayDef(c).label).join(', ');
   const pend = [enc.pending]; const ser = ['trop', 'lactate', 'cr', 'k', 'hb'].map((c) => trend(enc, c)).filter((t) => t?.prev && !t.warning).map((t) => `${measDef(t!.code).short}: ${fmt(t!.prev!.value, 2)} → ${fmt(t!.last.value, 2)} ${t!.unit} over ${t!.hours} h`);
   if (type === 'dx') { out.push(B('COMPLETE CARDIAC DIAGNOSIS'), ...(imp().length ? imp() : ['No diagnosis entered'])); if (enc.demo) out.push('', demoTag); return out.join('\n'); }
-  if (type === 'ecg') { out.push(B('ECG INTERPRETATION (physician-read)')); const gs = ecgsByTime(enc); if (!gs.length) out.push('No ECG documented'); gs.forEach((g) => { const t = ecgText(enc, g); if (t) out.push(t); }); return out.join('\n'); }
+  if (type === 'ecg') { out.push(B('ECG INTERPRETATION (physician-read)')); const gs = ecgsByTime(enc); if (!gs.length) out.push('No ECG documented'); gs.forEach((g, i) => { const t = interpText(g, { sex: enc.sex, age: enc.age, k: i === 0 ? latest(enc, 'k')?.value : undefined, prev: gs[i + 1] }, true); if (t.length) out.push('', B(tm(g.at) + (g.src === 'photo' ? ' (read from a photo, confirmed by the physician)' : '')), ...t); }); return out.join('\n'); }
   if (type === 'progress') {
     head('Respectfully updating on the following patient:'); sec('LATEST VITAL SIGNS', [vitalsText(enc)]); sec('SERIAL CHANGES', ser); sec('LATEST ECG', [ecgText(enc)]); sec('IMPRESSION', imp()); sec('CURRENT MANAGEMENT', [enc.mgmt]); sec('PENDING', pend); sec('PLAN', plan);
   } else if (type === 'admit') {

@@ -6,6 +6,8 @@
 | Validation, units, trends | `engine/measures.ts` |
 | Checklists and symptom pathways | `engine/findings.ts` |
 | Classification (profile, EF, injury, shock) | `engine/assess.ts`, `ecg.ts` |
+| ECG photo to measurements (pixels only, no network or storage) | `engine/ecgread/` |
+| ECG interpretation, typed or from a confirmed photo | `engine/ecginterp.ts` |
 | Reasoning (suggestions) | `engine/reasoning.ts` |
 | Diagnosis engine | `engine/diagnosis.ts` |
 | Calculators | `engine/calculators.ts` |

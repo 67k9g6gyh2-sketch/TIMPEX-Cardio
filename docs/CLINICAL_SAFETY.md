@@ -13,7 +13,7 @@
 | Suspected becomes confirmed | Certainty changes only by the physician | Low |
 | False reassurance from "no critical finding" | Wording says it does not mean stable | Medium |
 | Alert thresholds not local | Listed in SAFE-002 | **Needs review** |
-| Wrong ECG reading typed in | App never reads images; shows what was entered | High, inherent |
+| Wrong ECG reading typed in | Photo reading is labeled unconfirmed until the physician checks it against the tracing; refused when the limb leads do not add up; every value can be edited | High, inherent |
 | Proposed plan followed without thought | Nothing pre-ticked; warnings per item; contraindicated items ask first and say so in the report | **High until reviewed** |
 | Missing warning read as clearance | Screen says an item without a warning is not cleared; missing data shown as "Check first" | Medium |
 | Drug or allergy missed in free text | Stated as a limitation | Medium |

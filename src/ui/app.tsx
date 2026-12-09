@@ -8,18 +8,19 @@ import { PREVIEW, current, go, patch, setSettings, useStore } from './store.ts';
 import { EchoScreen, Full, Labs, Rapid, Trends } from './assess.tsx';
 import { DxScreen } from './dx.tsx';
 import { EcgScreen } from './ecgscreen.tsx';
+import { EcgPhoto } from './ecgphoto.tsx';
 import { PlanScreen } from './plan.tsx';
 import { FLOW } from '../engine/next.ts';
 import { Assess, Calc, Calcs, EmPath, Emergency, Hemo, Home, Patients, Prefs, Refs, Reports } from './more.tsx';
 
-const TITLES: Record<string, string> = { home: 'TIMPEX Cardio', assess: 'Assess', rapid: 'Rapid ER', full: 'Full assessment', ecg: 'ECG', calc: 'Calculators', reports: 'Reports', dx: 'Diagnosis', plan: 'Plan', labs: 'Labs', echo: 'Echocardiogram', hemo: 'Critical care', trends: 'Serial trends', emergency: 'Cardiac emergency', refs: 'References', prefs: 'Settings', patients: 'Encounters' };
+const TITLES: Record<string, string> = { home: 'TIMPEX Cardio', assess: 'Assess', rapid: 'Rapid ER', full: 'Full assessment', ecg: 'ECG', ecgphoto: 'ECG photo', calc: 'Calculators', reports: 'Reports', dx: 'Diagnosis', plan: 'Plan', labs: 'Labs', echo: 'Echocardiogram', hemo: 'Critical care', trends: 'Serial trends', emergency: 'Cardiac emergency', refs: 'References', prefs: 'Settings', patients: 'Encounters' };
 const TABS: [string, string, string][] = [['home', 'Home', 'home'], ['assess', 'Assess', 'assess'], ['ecg', 'ECG', 'ecg'], ['calc', 'Calculators', 'calc'], ['reports', 'Reports', 'report']];
-const tabOf = (r: string) => r.startsWith('calc') ? 'calc' : ['rapid', 'full', 'dx', 'plan', 'labs', 'echo', 'hemo', 'trends', 'assess'].includes(r) ? 'assess' : r === 'ecg' ? 'ecg' : r === 'reports' ? 'reports' : 'home';
+const tabOf = (r: string) => r.startsWith('calc') ? 'calc' : ['rapid', 'full', 'dx', 'plan', 'labs', 'echo', 'hemo', 'trends', 'assess'].includes(r) ? 'assess' : r === 'ecg' || r === 'ecgphoto' ? 'ecg' : r === 'reports' ? 'reports' : 'home';
 
 function Screen({ r }: { r: string }) {
   if (r.startsWith('calc-') && CALCS.some((c) => c.id === r.slice(5))) return <Calc key={r} id={r.slice(5)} />;
   if (r.startsWith('em-') && EMERGENCY.some((p) => p.id === r.slice(3))) return <EmPath key={r} id={r.slice(3)} />;
-  switch (r) { case 'assess': return <Assess />; case 'rapid': return <Rapid />; case 'full': return <Full />; case 'ecg': return <EcgScreen />; case 'calc': return <Calcs />; case 'reports': return <Reports />; case 'dx': return <DxScreen />; case 'plan': return <PlanScreen />; case 'labs': return <Labs />; case 'echo': return <EchoScreen />; case 'hemo': return <Hemo />; case 'trends': return <Trends />; case 'emergency': return <Emergency />; case 'refs': return <Refs />; case 'prefs': return <Prefs />; case 'patients': return <Patients />; default: return <Home />; }
+  switch (r) { case 'assess': return <Assess />; case 'rapid': return <Rapid />; case 'full': return <Full />; case 'ecg': return <EcgScreen />; case 'ecgphoto': return <EcgPhoto />; case 'calc': return <Calcs />; case 'reports': return <Reports />; case 'dx': return <DxScreen />; case 'plan': return <PlanScreen />; case 'labs': return <Labs />; case 'echo': return <EchoScreen />; case 'hemo': return <Hemo />; case 'trends': return <Trends />; case 'emergency': return <Emergency />; case 'refs': return <Refs />; case 'prefs': return <Prefs />; case 'patients': return <Patients />; default: return <Home />; }
 }
 /** Where you are in this patient's work-up. Ticks show what has been entered; every step can be opened in any order. */
 function Steps({ r }: { r: string }) {

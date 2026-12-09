@@ -1,6 +1,6 @@
 /** TIMPEX Cardio shared data model. No UI, storage or network imports are allowed in src/engine. */
 export const SCHEMA_VERSION = 1;
-export const APP_VERSION = '1.1.0';
+export const APP_VERSION = '1.2.0';
 export const CONTENT_VERSION = '2026-12-09';
 
 /** A finding that has no entry in `Encounter.findings` is NOT ASSESSED. It is never treated as absent. */
@@ -34,7 +34,12 @@ export interface Ecg {
   conduction?: 'none' | 'LBBB' | 'RBBB' | 'IVCD' | 'paced'; lvh?: Tri;
   pwave?: string; rwp?: string; sv1?: number; rv56?: number; ravl?: number; sv3?: number;
   leads: Partial<Record<Lead, LeadObs>>; note?: string;
+  /** 'photo' = values proposed by the photo reader and then confirmed by the physician. The photo itself is never kept. */
+  src?: 'photo'; axisDeg?: number; unread?: Lead[]; amp?: Partial<Record<Lead, Amp>>;
+  p?: 'before each QRS' | 'not found' | 'inconsistent' | 'unclear'; pNeg?: boolean; premature?: number; pause?: boolean; qrsUnsure?: boolean;
 }
+/** Wave heights in mm (1 mm = 0.1 mV); negative is below the baseline. */
+export interface Amp { q: number; qms: number; r: number; s: number; r2: number; t: number; tneg: number; st: number; st60: number }
 
 export interface Echo {
   id: string; at: string; kind: 'formal' | 'pocus';
