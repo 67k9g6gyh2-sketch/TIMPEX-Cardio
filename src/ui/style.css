@@ -125,3 +125,4 @@ main{overflow-wrap:anywhere}main svg{max-width:100%}
 @media (max-width:300px){.sos{font-size:0;gap:0;padding:0 11px}}
 .tabs{flex-wrap:wrap}
 @media (max-width:300px){.tv{white-space:normal}}
+.found{width:100%;height:auto;display:block;border-radius:10px;margin-bottom:8px}

@@ -62,17 +62,26 @@ export function findGrid(img: Img, quad: Quad, expectW = 250): Grid {
 }
 /** Straightens what four corners cannot: curl and small corner errors, using the grid's own lines as the reference. */
 function gridShift(im: Img): Shift {
-  const { w, h } = im; const g = darkness(im, 'grid', PX * 5), k = darkness(im, 'ink', PX * 3); const T = PX * 20, ST = PX * 10, P = PX * 5; const pts: { x: number; y: number; px: number; py: number; w: number }[] = [];
-  for (let y0 = 0; y0 + T <= h; y0 += ST) for (let x0 = 0; x0 + T <= w; x0 += ST) {
+  const { w, h } = im; const g = darkness(im, 'grid', PX * 5), k = darkness(im, 'ink', PX * 3); const T = PX * 20, ST = PX * 10, P = PX * 5; const pts: { x: number; y: number; px: number; py: number; wx: number; wy: number; ix: number; iy: number }[] = [];
+  for (let y0 = 0, iy = 0; y0 + T <= h; y0 += ST, iy++) for (let x0 = 0, ix = 0; x0 + T <= w; x0 += ST, ix++) {
     const cx = new Float64Array(P), cy = new Float64Array(P), nx = new Float64Array(P), ny = new Float64Array(P); for (let y = y0; y < y0 + T; y++) for (let x = x0; x < x0 + T; x++) { const i = y * w + x; if (k[i]! > 0.35) continue; const v = Math.min(0.4, g[i]!); const a = x % P, b = y % P; cx[a] = cx[a]! + v; nx[a] = nx[a]! + 1; cy[b] = cy[b]! + v; ny[b] = ny[b]! + 1; }
-    const ph = (c: Float64Array, n: Float64Array) => { let re = 0, im2 = 0; for (let i = 0; i < P; i++) { const v = c[i]! / Math.max(1, n[i]!); re += v * Math.cos((2 * Math.PI * i) / P); im2 += v * Math.sin((2 * Math.PI * i) / P); } return [Math.atan2(im2, re), Math.hypot(re, im2)] as const; }; const a = ph(cx, nx), b = ph(cy, ny); pts.push({ x: (x0 + T / 2) / w - 0.5, y: (y0 + T / 2) / h - 0.5, px: a[0], py: b[0], w: Math.min(a[1], b[1]) });
+    const ph = (c: Float64Array, n: Float64Array) => { let re = 0, im2 = 0; for (let i = 0; i < P; i++) { const v = c[i]! / Math.max(1, n[i]!); re += v * Math.cos((2 * Math.PI * i) / P); im2 += v * Math.sin((2 * Math.PI * i) / P); } return [Math.atan2(im2, re), Math.hypot(re, im2)] as const; }; const a = ph(cx, nx), b = ph(cy, ny); pts.push({ x: (x0 + T / 2) / w - 0.5, y: (y0 + T / 2) / h - 0.5, px: a[0], py: b[0], wx: a[1], wy: b[1], ix, iy });
   }
-  if (pts.length < 20) return null; const fit = (key: 'px' | 'py') => {
-    let s = 0, c = 0; for (const p of pts) { s += p.w * Math.sin(p[key]); c += p.w * Math.cos(p[key]); } const mean = Math.atan2(s, c); const B = (x: number, y: number) => [1, x, y, x * x, x * y, y * y, x * x * x, x * x * y]; const n = 8; let co = new Array<number>(n).fill(0); let wt = pts.map((p) => p.w);
-    for (let it = 0; it < 3; it++) { const M: number[][] = Array.from({ length: n }, () => new Array<number>(n + 1).fill(0)); pts.forEach((p, i) => { const b = B(p.x, p.y); let d = p[key] - mean; d = Math.atan2(Math.sin(d), Math.cos(d)); for (let r = 0; r < n; r++) { for (let q = 0; q < n; q++) M[r]![q]! += wt[i]! * b[r]! * b[q]!; M[r]![n]! += wt[i]! * b[r]! * d; } }); for (let r = 0; r < n; r++) M[r]![r]! += 1e-6; for (let q = 0; q < n; q++) { const pv = M[q]![q]!; for (let z = q; z <= n; z++) M[q]![z]! /= pv; for (let r = 0; r < n; r++) if (r !== q) { const f = M[r]![q]!; for (let z = q; z <= n; z++) M[r]![z]! -= f * M[q]![z]!; } } co = M.map((r) => r[n]!); wt = pts.map((p) => { const b = B(p.x, p.y); let d = p[key] - mean; d = Math.atan2(Math.sin(d), Math.cos(d)); const e = d - b.reduce((a, v, i) => a + v * co[i]!, 0); return p.w / (1 + (e / 0.25) ** 2); }); }
-    return (x: number, y: number) => { const b = B(x / w - 0.5, y / h - 0.5); let v = 0; for (let i = 0; i < n; i++) v += b[i]! * co[i]!; return (Math.max(-2.6, Math.min(2.6, v)) * P) / (2 * Math.PI); };
+  if (pts.length < 20) return null;
+  /** Unwrap the phase from tile to tile, strongest tiles first, so a tilt of several grid boxes is followed rather than folded back. */
+  const unwrap = (key: 'px' | 'py', wk: 'wx' | 'wy'): Float64Array | null => {
+    const nxT = Math.max(...pts.map((p) => p.ix)) + 1, nyT = Math.max(...pts.map((p) => p.iy)) + 1; const at = new Int32Array(nxT * nyT).fill(-1); pts.forEach((p, i) => { at[p.iy * nxT + p.ix] = i; });
+    const ws = pts.map((p) => p[wk]).sort((a, b) => a - b); const floor = ws[Math.floor(ws.length * 0.5)]! * 0.35; const U = new Float64Array(pts.length).fill(NaN); let start = 0; pts.forEach((p, i) => { if (p[wk] > pts[start]![wk]) start = i; });
+    U[start] = pts[start]![key]; const heap: [number, number][] = [[pts[start]![wk], start]]; const wrap = (d: number) => Math.atan2(Math.sin(d), Math.cos(d));
+    while (heap.length) { heap.sort((a, b) => a[0] - b[0]); const [, c] = heap.pop()!; const pc = pts[c]!; for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const X = pc.ix + dx!, Y = pc.iy + dy!; if (X < 0 || Y < 0 || X >= nxT || Y >= nyT) continue; const n = at[Y * nxT + X]!; if (n < 0 || !Number.isNaN(U[n]!) || pts[n]![wk] < floor) continue; U[n] = U[c]! + wrap(pts[n]![key] - pc[key]); heap.push([Math.min(pts[n]![wk], pc[wk]), n]); } }
+    return U;
   };
-  return { dx: fit('px'), dy: fit('py') };
+  const fit = (key: 'px' | 'py', wk: 'wx' | 'wy') => {
+    const U = unwrap(key, wk)!; const idx = pts.map((_, i) => i).filter((i) => !Number.isNaN(U[i]!)); if (idx.length < 12) return (_x: number, _y: number) => 0; const mean = idx.reduce((a, i) => a + U[i]!, 0) / idx.length; const B = (x: number, y: number) => [1, x, y, x * x, x * y, y * y, x * x * x, x * x * y]; const n = 8; let co = new Array<number>(n).fill(0); let wt = idx.map((i) => pts[i]![wk]);
+    for (let it = 0; it < 3; it++) { const M: number[][] = Array.from({ length: n }, () => new Array<number>(n + 1).fill(0)); idx.forEach((i, j) => { const p = pts[i]!; const b = B(p.x, p.y); const d = U[i]! - mean; for (let r = 0; r < n; r++) { for (let q = 0; q < n; q++) M[r]![q]! += wt[j]! * b[r]! * b[q]!; M[r]![n]! += wt[j]! * b[r]! * d; } }); for (let r = 0; r < n; r++) M[r]![r]! += 1e-6; for (let q = 0; q < n; q++) { const pv = M[q]![q]!; for (let z = q; z <= n; z++) M[q]![z]! /= pv; for (let r = 0; r < n; r++) if (r !== q) { const f = M[r]![q]!; for (let z = q; z <= n; z++) M[r]![z]! -= f * M[q]![z]!; } } co = M.map((r) => r[n]!); wt = idx.map((i) => { const p = pts[i]!; const b = B(p.x, p.y); const e = U[i]! - mean - b.reduce((a, v, q) => a + v * co[q]!, 0); return p[wk] / (1 + (e / 0.25) ** 2); }); }
+    return (x: number, y: number) => { const b = B(x / w - 0.5, y / h - 0.5); let v = 0; for (let i = 0; i < n; i++) v += b[i]! * co[i]!; const lim = 2 * Math.PI * 6; return (Math.max(-lim, Math.min(lim, v)) * P) / (2 * Math.PI); };
+  };
+  return { dx: fit('px', 'wx'), dy: fit('py', 'wy') };
 }
 export function flatten(img: Img, quad: Quad, g: Grid): Img {
   const W = Math.round(g.wmm * PX), H = Math.round(g.hmm * PX); let im = warp(img, quad, W, H); const s1 = gridShift(im); if (!s1) return im; im = warp(img, quad, W, H, s1); const s2 = gridShift(im); if (!s2) return im;

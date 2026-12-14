@@ -7,3 +7,4 @@ export function readEcg(img: Img, quad: Quad, o: ReadOpts): { read: EcgRead; fla
   // The printed page is about 250 mm wide whatever the paper speed; speed changes only how many seconds it holds.
   const g0 = findGrid(img, quad, 250); const g: Grid = o.wmm ? { wmm: o.wmm, hmm: (g0.hmm * o.wmm) / g0.wmm, conf: 99 } : g0; const flat = flatten(img, quad, g); const lines = extract(flat, o.layout); return { read: measure(lines, o.layout, o.speed, o.gain, g), flat, lines };
 }
+export { autoRead, findPaper, AUTO_EIN, type AutoInfo, type AutoResult } from './auto.ts';
