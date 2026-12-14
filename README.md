@@ -1,4 +1,4 @@
-# TIMPEX Cardio V1.2
+# TIMPEX Cardio V1.2.2
 
 Cardiovascular assessment, diagnosis, proposed management and documentation for physicians. Adults only. Works offline.
 

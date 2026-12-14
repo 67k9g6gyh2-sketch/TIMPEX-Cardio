@@ -86,7 +86,7 @@ function build(id: string, e: Encounter, x: X, s: Settings, consider: boolean): 
       } else b.add('now', 'Treat', 'reperf', 'Choose reperfusion: answer "Can PCI be reached within 120 minutes?"', [need(true, 'PCI access')]);
       b.add('now', 'Treat', 'asa', 'Aspirin loading dose', [stop(x.alAsa, 'Aspirin/NSAID allergy recorded'), ...BLEED(x), need(x.alUnknown, 'Allergies')], ASA)
         .add('now', 'Treat', 'p2y12', 'P2Y12 inhibitor: ticagrelor or prasugrel for PCI; clopidogrel with fibrinolysis', [...BLEED(x), care(is(e, 'hxStroke'), 'Previous stroke/TIA: no prasugrel'), need(!e.findings['hxStroke'], 'Ask about stroke/TIA before prasugrel')], 'PCI: ticagrelor 180 mg, or prasugrel 60 mg, or clopidogrel 600 mg. With fibrinolysis: clopidogrel 300 mg (75 mg if over 75 years)')
-        .add('now', 'Treat', 'ac', 'Parenteral anticoagulant', ANTICO(x), `${UFH}. With fibrinolysis: enoxaparin <75 y 30 mg IV then 1 mg/kg SC q12h; ≥75 y 0.75 mg/kg SC q12h, no bolus; CrCl <30: 1 mg/kg q24h`)
+        .add('now', 'Treat', 'ac', 'Parenteral anticoagulant', ANTICO(x), `Primary PCI: UFH 70–100 IU/kg IV bolus at the cath lab, as the interventionalist directs. With fibrinolysis: ${UFH}; or enoxaparin <75 y 30 mg IV, then 1 mg/kg SC q12h (max 100 mg for each of the first 2 doses); ≥75 y 0.75 mg/kg SC q12h, no bolus (max 75 mg for each of the first 2 doses); CrCl <30: 1 mg/kg SC q24h`)
         .add('now', 'Treat', 'ntg', 'Nitrate for ongoing pain or hypertension', NITRATE(x)).add('now', 'Treat', 'o2', O2(x))
         .add('now', 'Test', 'labs', 'CBC, creatinine, K, Mg, PT/aPTT, glucose, troponin (do not wait for it)');
       if (x.inferior && !x.rvDone) b.add('now', 'Test', 'rv', 'Right-sided ECG (V3R–V4R)');

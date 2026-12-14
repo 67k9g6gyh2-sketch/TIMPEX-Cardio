@@ -4,6 +4,7 @@ import { hfEvidence, npSupport, shock } from './assess.ts';
 import { findingDef } from './findings.ts';
 import { bestMap, fmt, latest, series, trend, val } from './measures.ts';
 import { ecgQtc, stAnalysis, tachyNote } from './ecg.ts';
+import { interpret } from './ecginterp.ts';
 import { HF_CODES } from './diagnosis.ts';
 import { injuryOf } from './reasoning.ts';
 import type { Alert, Encounter, Settings } from './types.ts';
@@ -23,7 +24,10 @@ export function criticalFlags(enc: Encounter): Alert[] {
   const k = val(enc, 'k'); if (k !== undefined && (k >= 6.5 || k < 2.5)) add('v-k', 'critical', `Potassium ${fmt(k)} mmol/L`, undefined, 'Arrhythmia risk: repeat and review the ECG now.');
   const g = lastEcg(enc);
   if (g) {
-    const a = stAnalysis(g, enc.sex, enc.age); if (a.steMet && !a.caveat) add('e-ste', 'critical', `ST elevation meets threshold: ${a.steLeads.join(', ')}`, 'stemi', 'Do not wait for troponin.');
+    const a = stAnalysis(g, enc.sex, enc.age); const bbb = g.conduction === 'LBBB' || g.conduction === 'paced'; if (a.steMet && !bbb) add('e-ste', 'critical', `ST elevation meets threshold: ${a.steLeads.join(', ')}`, 'stemi', a.caveat ? `${a.caveat} Do not dismiss it on that basis alone.` : 'Do not wait for troponin.');
+    // Patterns named by the interpretation that the checks here do not already cover (STEMI equivalents, unreadable neighbor, rate with unnamed rhythm, wide QRS read as another rhythm).
+    for (const x of interpret(g, { sex: enc.sex, age: enc.age, k: val(enc, 'k') }).impression) if (x.lvl === 'critical' && x.id && !['ste', 'rhy'].includes(x.id) && !(x.id === 'wct' && tachyNote(g)?.level === 'critical')) add('e-' + x.id, 'critical', x.t.replace(/\.$/, '').split(':')[0]!.slice(0, 90), x.go, x.t);
+    { const r = interpret(g, { sex: enc.sex, age: enc.age }).impression.find((x) => x.id === 'rhy' && x.lvl === 'critical'); if (r && !tachyNote(g) && !['vf', 'vt', 'chb', 'avb2b'].includes(g.rhythm ?? '')) add('e-rhy', 'critical', r.t.replace(/\.$/, '').split(':')[0]!, r.go, r.t); }
     const t = tachyNote(g); if (t?.level === 'critical') add('e-wct', 'critical', 'Wide-complex tachycardia', 'tachy', t.text);
     if (g.rhythm === 'vf' || g.rhythm === 'vt') add('e-v', 'critical', g.rhythm === 'vf' ? 'Ventricular fibrillation recorded' : 'Ventricular tachycardia recorded', g.rhythm === 'vf' ? 'arrest' : 'tachy');
     if (g.rhythm === 'chb' || g.rhythm === 'avb2b') add('e-avb', 'critical', g.rhythm === 'chb' ? 'Complete heart block recorded' : 'Mobitz II block recorded', 'brady');

@@ -9,9 +9,12 @@
 5. **ECG photo reader.** Not tested on a single patient tracing. Compare it with cardiologist readings (for example 50–100 de-identified ECGs, including infarctions) before anyone relies on it.
 
 ## ECG photo reader
-Adults, 12 leads, printed grid, 25 or 50 mm/s. It will miss or misread: pacing spikes, subtle or early ST change, Mobitz I and II, delta and epsilon waves, small Q waves, right-sided and posterior leads (enter these by hand), overlapping leads, faded or creased paper, handwriting over a lead, and the wrong gain or speed setting. QT is measured about 10–20 ms short on simulated pages. A wrong box or layout is usually refused, not always.
+Adults, 12 leads, printed grid, 25 or 50 mm/s. At 50 mm/s each lead shows about 1 s: one odd beat can change a lead, QRS reads up to about 15 ms short, and slow rhythms may be refused. A wrong speed or gain setting cannot be detected; the screen shows the setting used. It will miss or misread: pacing spikes, subtle or early ST change, Mobitz I and II, delta and epsilon waves, small Q waves, right-sided and posterior leads (enter these by hand), overlapping leads, faded or creased paper, handwriting over a lead, and the wrong gain or speed setting. QT is measured about 10–20 ms short on simulated pages. A wrong box or layout is usually refused, not always.
 
 Why it is rule-based: in published tests, general AI chatbots read ST-T changes on ECG images poorly. No AI service is used and no image leaves the phone.
+
+## Display
+The app uses fixed text sizes, so the iPhone's system text size setting does not enlarge it; use Safari page zoom (aA) instead, which was tested to about 175%.
 
 ## Needs a legal decision
 The ESC website states that using ESC guideline content in software tools needs a licence from ESC. This app cites and summarizes some ESC content (EF classes, CHA₂DS₂-VA, diuretic response). Ask ESC, or have that content removed, before sharing the app beyond yourself.

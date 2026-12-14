@@ -2,14 +2,15 @@
 import { useSyncExternalStore } from 'react';
 import { DEFAULT_SETTINGS, SCHEMA_VERSION, type Encounter, type Settings } from '../engine/types.ts';
 import { newEncounter } from '../engine/encounter.ts';
+import { repair } from '../engine/repair.ts';
 import { makeMeasurement, measDef } from '../engine/measures.ts';
 
 const KEY = 'timpex-cardio:v1';
 /** The preview build never writes patient data to storage. */
 export const PREVIEW = typeof __PREVIEW__ !== 'undefined' && __PREVIEW__;
-export interface State { encs: Encounter[]; cur: string | null; set: Settings; toast: string | null; drafts: Record<string, string>; ask: { title: string; text: string; yes: string; danger?: boolean; go: () => void } | null; route: string; storageError: boolean }
+export interface State { damaged?: boolean; encs: Encounter[]; cur: string | null; set: Settings; toast: string | null; drafts: Record<string, string>; ask: { title: string; text: string; yes: string; danger?: boolean; go: () => void } | null; route: string; storageError: boolean }
 
-function load(): Pick<State, 'encs' | 'cur' | 'set' | 'storageError'> {
+function load(): Pick<State, 'encs' | 'cur' | 'set' | 'storageError' | 'damaged'> {
   const blank = { encs: [] as Encounter[], cur: null, set: { ...DEFAULT_SETTINGS, persist: !PREVIEW }, storageError: false };
   if (PREVIEW) return blank;
   try {
@@ -18,9 +19,13 @@ function load(): Pick<State, 'encs' | 'cur' | 'set' | 'storageError'> {
     const set = { ...DEFAULT_SETTINGS, ...j.set };
     if (j.schema !== SCHEMA_VERSION) return { ...blank, set };
     const base = newEncounter();
-    const keep = (j.encs ?? []).filter((e) => e && e.schema === SCHEMA_VERSION && Date.now() - Date.parse(e.updatedAt) < set.retentionH * 36e5).map((e) => ({ ...base, ...e, dx: { ...base.dx, ...e.dx } }));
-    return { encs: keep, cur: keep.some((e) => e.id === j.cur) ? j.cur : null, set, storageError: false };
-  } catch { return { ...blank, storageError: true }; }
+    void base; const all = Array.isArray(j.encs) ? j.encs : []; const fixed = all.filter((e) => e && e.schema === SCHEMA_VERSION).map(repair); const keep = fixed.filter((e): e is Encounter => !!e && Date.now() - Date.parse(e.updatedAt) < set.retentionH * 36e5);
+    return { encs: keep, cur: keep.some((e) => e.id === j.cur) ? j.cur : null, set, storageError: false, damaged: fixed.some((e) => !e) || !Array.isArray(j.encs) };
+  } catch {
+    // Keep the unreadable copy instead of overwriting it on the next save.
+    try { const raw = localStorage.getItem(KEY); if (raw && !localStorage.getItem(KEY + ':damaged')) localStorage.setItem(KEY + ':damaged', raw); } catch { /* storage unavailable */ }
+    return { ...blank, damaged: true };
+  }
 }
 const routeNow = () => (typeof location !== 'undefined' && /^#[a-z0-9-]+$/i.test(location.hash) ? location.hash.slice(1) : 'home');
 let state: State = { ...load(), toast: null, drafts: {}, ask: null, route: routeNow() };

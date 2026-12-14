@@ -7,6 +7,7 @@ import { efPhenotype, hfEvidence, injury, npSupport, shock } from './assess.ts';
 import { findingDef } from './findings.ts';
 import { bestMap, fmt, latest, val } from './measures.ts';
 import { stAnalysis, tachyNote } from './ecg.ts';
+import { interpret } from './ecginterp.ts';
 import type { Encounter, Settings } from './types.ts';
 
 export interface Suggestion { id: string; title: string; dx?: string; urgency: 'emergency' | 'urgent' | 'routine'; path?: string; support: string[]; conflict: string[]; missing: string[]; criteria: string; tests: string[]; refs: string[]; canAdd: boolean }
@@ -22,6 +23,8 @@ export function ecgIschemia(enc: Encounter): string[] {
 export const dismissKey = (s: Pick<Suggestion, 'id' | 'urgency' | 'title'>): string => `${s.id}|${s.urgency}|${s.title}`;
 export const injuryOf = (enc: Encounter) => injury(enc, ecgIschemia(enc));
 
+/** STEMI-equivalent pattern on the latest ECG, if the interpretation names one. */
+const eqOf = (enc: Encounter) => { const g = lastEcg(enc); return g ? interpret(g, { sex: enc.sex, age: enc.age }).impression.find((x) => x.lvl === 'critical' && ['posterior', 'dewinter', 'avr', 'sgb', 'ste-unread'].includes(x.id ?? '')) : undefined; };
 export function suggest(enc: Encounter, set: Settings): Suggestion[] {
   const out: Suggestion[] = []; const g = lastEcg(enc); const a = g ? stAnalysis(g, enc.sex, enc.age) : undefined;
   const isch = any(enc, ['ongoingPain', 'chestHeaviness', 'exertionalChest', 'cpRest', 'cpArm']); const pain = [...isch, ...any(enc, ['chestPain', 'diaphoresis'])];
@@ -33,6 +36,8 @@ export function suggest(enc: Encounter, set: Settings): Suggestion[] {
     support: up([`ST elevation in ${a.steLeads.join(', ')} (${a.territories.join(', ')})`, a.reciprocal.length > 0 && `Reciprocal depression in ${a.reciprocal.join(', ')}`, pain.length > 0 && nm(pain).join(', ')]),
     conflict: up([a.caveat, pain.length === 0 && 'No ischemic symptom documented', any(enc, ['cpPleuritic', 'cpPositional', 'rub']).length > 0 && 'Pericarditis features documented', ...aortaConflict]),
     missing: up([!enc.onsetAt && 'Symptom onset time', ...a.prompts]), criteria: '5th UDMI Table 5: new J-point elevation in two contiguous leads, ≥1 mm (V2–V3: ≥2.5 mm men <40, ≥2 mm men ≥40, ≥1.5 mm women).', tests: ['Repeat ECG every 10–15 min', 'Compare with an old ECG', 'Bedside echo'], refs: ['udmi5', 'acs25'] });
+  else if (g && eqOf(enc)) { const q = eqOf(enc)!; out.push({ id: 'stemieq', title: 'STEMI-equivalent ECG pattern', dx: 'acs', urgency: 'emergency', path: q.go ?? 'stemi', canAdd: true,
+    support: up([q.t, pain.length > 0 && nm(pain).join(', ')]), conflict: up([pain.length === 0 && 'No ischemic symptom documented', ...aortaConflict]), missing: up([!enc.onsetAt && 'Symptom onset time', q.id === 'posterior' && 'V7–V9']), criteria: '2022 ACC chest pain pathway: posterior STEMI, LBBB or paced rhythm with Sgarbossa criteria, de Winter and hyperacute T waves call for the same urgency as STEMI. aVR elevation with widespread depression suggests left main or multivessel ischemia.', tests: ['Repeat ECG every 10–15 min', 'Compare with an old ECG', 'Bedside echo'], refs: ['cp22', 'udmi5', 'acs25'] }); }
   else if ((g?.conduction === 'LBBB' || g?.conduction === 'paced') && isch.length) out.push({ id: 'lbbb', title: 'Ischemic symptoms with LBBB or paced rhythm', dx: 'acs', urgency: 'emergency', path: 'stemi', canAdd: true, support: [nm(isch).join(', '), a?.caveat ?? ''], conflict: aortaConflict, missing: ['Sgarbossa and modified criteria'], criteria: 'Standard ST thresholds do not apply; Sgarbossa or modified criteria support occlusion.', tests: ['Sgarbossa calculator', 'Old ECG', 'Bedside echo'], refs: ['sgar', 'udmi5'] });
   else if (isch.length || (a && !a.caveat && a.stdLeads.length > 0)) out.push({ id: 'nste', title: 'Possible acute coronary syndrome', dx: 'acs', urgency: 'urgent', path: 'nsteacs', canAdd: true,
     support: up([nm(isch).join(', '), ...ecgIschemia(enc), any(enc, ['hxCAD', 'hxMI', 'hxPCI', 'hxCABG']).length > 0 && 'Known coronary disease', inj.status === 'suspected MI' && 'Troponin pattern with ischemia']),

@@ -1,6 +1,6 @@
 /** TIMPEX Cardio shared data model. No UI, storage or network imports are allowed in src/engine. */
 export const SCHEMA_VERSION = 1;
-export const APP_VERSION = '1.2.0';
+export const APP_VERSION = '1.2.2';
 export const CONTENT_VERSION = '2026-12-09';
 
 /** A finding that has no entry in `Encounter.findings` is NOT ASSESSED. It is never treated as absent. */

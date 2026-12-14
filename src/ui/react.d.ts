@@ -5,6 +5,7 @@ declare module 'react' {
   export function useEffect(f: () => void | (() => void), d?: unknown[]): void;
   export function useRef<T>(i: T): { current: T };
   export function useSyncExternalStore<T>(s: (cb: () => void) => () => void, g: () => T): T;
+  export class Component<P = {}, S = {}> { constructor(p: P); props: P & { children?: unknown }; state: S; setState(s: Partial<S>): void; render(): unknown }
 }
 declare module 'react-dom/client' { export function createRoot(el: Element): { render(n: unknown): void } }
 declare module 'react/jsx-runtime' {
